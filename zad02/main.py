@@ -123,7 +123,7 @@ if __name__ == '__main__':
 
     # b) zapis w PNG i JPG oraz porównanie
     obraz3.save("obraz3.png")
-    obraz3.save("obraz3.jpg")
+    obraz3.save("im_jpg3.jpg")
     t_png = np.asarray(Image.open("obraz3.png"))
     t_jpg = np.asarray(Image.open("obraz3.jpg"))
     roznica = np.abs(t_png.astype(int) - t_jpg.astype(int))

@@ -8,10 +8,22 @@ import random
 
 def rysuj_histogram_RGB(obraz):
     hist = obraz.histogram()
-    plt.title("histogram  ")
-    plt.bar(range(256), hist[:256], color='r', alpha=0.5)
-    plt.bar(range(256), hist[256:2 * 256], color='g', alpha=0.4)
-    plt.bar(range(256), hist[2 * 256:], color='b', alpha=0.3)
+    plt.figure(figsize=(16, 10))
+    plt.subplot(2, 2, 1)
+    plt.title("histogram obrazu")
+    plt.bar(range(256), hist[:256], color='r', alpha=0.5, width=1)
+    plt.bar(range(256), hist[256:2 * 256], color='g', alpha=0.4, width=1)
+    plt.bar(range(256), hist[2 * 256:], color='b', alpha=0.3, width=1)
+    plt.subplot(2, 2, 2)
+    plt.title("kanał r")
+    plt.bar(range(256), hist[:256], color='r', width=1)
+    plt.subplot(2, 2, 3)
+    plt.title("kanał g")
+    plt.bar(range(256), hist[256:2 * 256], color='g', width=1)
+    plt.subplot(2, 2, 4)
+    plt.title("kanał b")
+    plt.bar(range(256), hist[2 * 256:], color='b', width=1)
+    plt.savefig('histogram.png')
     plt.show()
 
 def zlicz_piksele(obraz, kolor):
@@ -66,9 +78,11 @@ if __name__ == '__main__':
     # Zad 1 - setup
     im = Image.open("obraz.png")
     print(im.mode)
+    print("--- statystyki im ---")
+    statystyki(im)
 
     # Zad 1 - a
-    # rysuj_histogram_RGB(im)
+    rysuj_histogram_RGB(im)
 
     # Zad 1 - b
     hist = im.histogram()
@@ -124,20 +138,24 @@ if __name__ == '__main__':
     # Zad 2 - c
     im_jpg.save("obraz2.jpg")
     im_jpg2 = Image.open("obraz2.jpg")
-    im_jpg2.save("obraz3.jpg")
-    im_jpg3 = Image.open("obraz3.jpg")
+    im_jpg2.save("im_jpg3.jpg")
+    im_jpg3 = Image.open("im_jpg3.jpg")
 
-    diff2 = ImageChops.difference(im_jpg, im_jpg2)
-    print("--- statystyki diff dla jpg zapisanego raz a kilka ---")
+    print("--- statystyki im_jpg3 ---")
+    statystyki(im_jpg3)
+
+    diff2 = ImageChops.difference(im_jpg, im_jpg3)
+    print("--- statystyki diff dla jpg zapisanego raz a trzy razy ---")
     statystyki(diff2)
 
     """
-    extrema  [(0, 30), (0, 31), (0, 29)]
+    extrema  [(0, 32), (0, 33), (0, 38)]
     count  [1100800, 1100800, 1100800]
-    mean  [0.3391678779069767, 0.3152516351744186, 0.4158566497093023]
+    mean  [0.46543513808139536, 0.4367905159883721, 0.5585646802325581]
     median  [0, 0, 0]
-    stddev  [0.837946577925194, 0.774373539645807, 0.9728911965491245]
-    
+    stddev  [1.1492551784038172, 1.0816468307000866, 1.3006142514736008]
+
+    Statystyki im_jpg3 są prawie takie same jak im_jpg (średnia spada tylko o ok. 0,25).
     Ponowny zapis do JPG zmienia obraz już bardzo mało: piksel różni się
     średnio o mniej niż 1 na 255, a mediana 0 oznacza, że ponad połowa
     pikseli w ogóle się nie zmieniła. Najwięcej traci się przy pierwszym
@@ -208,9 +226,21 @@ if __name__ == '__main__':
     print("mix powstał z kanałów:", rozpoznaj_mix(im, mix))
 
     # Zad 5
-    r, g, b, a = im.split()
-    r, g, b = im.convert("RGB").split()
+    im5 = Image.open("beksinski1.png")
+    print("tryb beksinski1.png:", im5.mode)
+    print("liczba kanałów:", len(im5.split()))
+    try:
+        r, g, b = im5.split()
+    except ValueError as e:
+        print("błąd:", e)
+
+    r, g, b, a = im5.split()
+    r, g, b = im5.convert("RGB").split()
+    print("po convert('RGB') działa, tryb r:", r.mode)
 
     """
-    Obraz jest w trybie RGBA wiec funckaj wwyrzca error!!!
+    Obraz beksinski1.png jest w trybie RGBA, czyli ma 4 kanały (r, g, b i kanał alfa).
+    split() zwraca 4 obrazy, a przypisujemy je tylko do 3 zmiennych,
+    dlatego wyrzuca błąd ValueError: too many values to unpack.
+    Działa r, g, b, a = im.split() albo najpierw im.convert("RGB").split()
     """
